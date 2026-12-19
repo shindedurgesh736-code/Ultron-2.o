@@ -159,7 +159,7 @@ class UltronViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         is GeminiResult.Error -> {
-          val fallbackText = if (result.needsApiKey) {
+          val fallbackText = result.fallbackResponse ?: if (result.needsApiKey) {
             "ULTRON SYSTEM NOTICE: Gemini API Key is required for cloud sentience. Please input your key in the Settings tab, Sir."
           } else {
             "COMMUNICATION ANOMALY: ${result.message}"
@@ -207,14 +207,20 @@ class UltronViewModel(application: Application) : AndroidViewModel(application) 
   }
 
   fun testApiKey(testKey: String) {
+    val clean = testKey.trim()
+    if (clean.isBlank()) {
+      _testKeyResult.value = "FAILED: Key field is empty. Please enter your Gemini API key."
+      return
+    }
+
     viewModelScope.launch {
       _isTestingKey.value = true
       _testKeyResult.value = null
 
       val result = geminiBrain.generateResponse(
-        prompt = "Ping Ultron Core. Respond with: 'ULTRON NEURAL SYNC ESTABLISHED.'",
+        prompt = "Hello. Reply with: 'ULTRON NEURAL SYNC ESTABLISHED.'",
         history = emptyList(),
-        apiKey = testKey
+        apiKey = clean
       )
 
       _isTestingKey.value = false
@@ -223,7 +229,12 @@ class UltronViewModel(application: Application) : AndroidViewModel(application) 
           _testKeyResult.value = "SUCCESS: Neural Link Verified! (${result.text.take(60)})"
         }
         is GeminiResult.Error -> {
-          _testKeyResult.value = "FAILED: ${result.message}"
+          val msg = if (!clean.startsWith("AIzaSy")) {
+            "FAILED: ${result.message}\n(Hint: Google AI Studio keys start with 'AIzaSy'.)"
+          } else {
+            "FAILED: ${result.message}"
+          }
+          _testKeyResult.value = msg
         }
       }
     }

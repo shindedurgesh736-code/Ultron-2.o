@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -25,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Visibility
@@ -210,6 +213,25 @@ fun SettingsScreen(
           singleLine = true
         )
 
+        if (inputKey.isNotBlank() && !inputKey.trim().startsWith("AIzaSy")) {
+          Box(
+            modifier = Modifier
+              .fillMaxWidth()
+              .clip(RoundedCornerShape(4.dp))
+              .background(Color(0xFF261805))
+              .border(BorderStroke(1.dp, HudAmberAlert), RoundedCornerShape(4.dp))
+              .padding(8.dp)
+          ) {
+            Text(
+              text = "⚠️ Notice: Official Google AI Studio keys start with 'AIzaSy'. If your key starts with 'AQ.' or another prefix, click 'GET FREE KEY' below to obtain an authentic key.",
+              fontFamily = ShareTechMonoFontFamily,
+              fontSize = 11.sp,
+              color = HudAmberAlert,
+              lineHeight = 15.sp
+            )
+          }
+        }
+
         Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -217,7 +239,7 @@ fun SettingsScreen(
           CyberButton(
             text = "SAVE KEY",
             onClick = {
-              onUpdateApiKey(inputKey)
+              onUpdateApiKey(inputKey.trim())
               Toast.makeText(context, "API Key updated", Toast.LENGTH_SHORT).show()
             },
             modifier = Modifier
@@ -229,11 +251,52 @@ fun SettingsScreen(
             text = if (isTestingKey) "TESTING..." else "TEST LINK",
             isPrimary = false,
             enabled = !isTestingKey && inputKey.isNotBlank(),
-            onClick = { onTestConnection(inputKey) },
+            onClick = { onTestConnection(inputKey.trim()) },
             modifier = Modifier
               .weight(1f)
               .testTag("test_api_key_button")
           )
+        }
+
+        // Get Free Key Button
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(4.dp))
+            .background(UltronDarkBg)
+            .border(BorderStroke(1.dp, NeonRedDeep.copy(alpha = 0.5f)), RoundedCornerShape(4.dp))
+            .clickable {
+              try {
+                val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/app/apikey")).apply {
+                  addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(browserIntent)
+              } catch (_: Exception) {
+                Toast.makeText(context, "Visit https://aistudio.google.com/app/apikey", Toast.LENGTH_LONG).show()
+              }
+            }
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+          ) {
+            Icon(
+              imageVector = Icons.Default.OpenInNew,
+              contentDescription = "Open AI Studio",
+              tint = HudCyanAccent,
+              modifier = Modifier.size(16.dp)
+            )
+            Text(
+              text = "GET FREE KEY FROM GOOGLE AI STUDIO",
+              fontFamily = OrbitronFontFamily,
+              fontWeight = FontWeight.Bold,
+              fontSize = 11.sp,
+              color = HudCyanAccent
+            )
+          }
         }
 
         if (testResult != null) {
